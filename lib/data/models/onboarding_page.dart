@@ -2,11 +2,15 @@ class OnboardingPage {
   final String imageAsset;
   final String title;
   final String description;
+  final double imageHeight;
+  final double imageWidth;
 
   const OnboardingPage({
     required this.imageAsset,
     required this.title,
     required this.description,
+    this.imageHeight = 290,
+    this.imageWidth = 290,
   });
 }
 
@@ -28,5 +32,7 @@ final List<OnboardingPage> onboardingPages = [
     title: '',
     description:
         "Ce salon facilitera la création d'opportunités tant économiques que professionnelles pour les jeunes et les entreprises de la région.",
+    imageHeight: 276,
+    imageWidth: 368,
   ),
 ];

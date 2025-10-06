@@ -3,6 +3,9 @@ import 'package:provider/provider.dart';
 import '../../themes/app_theme.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/constants/app_colors.dart';
+import '../../../core/constants/app_font_sizes.dart';
+import '../../../core/constants/app_spacing.dart';
+import '../../../core/extensions/context_extensions.dart';
 import 'onboarding_viewmodel.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -24,27 +27,33 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
   @override
   Widget build(BuildContext context) {
     final vm = context.watch<OnboardingViewModel>();
-    final page = vm.pages[vm.index];
+    final r = context.responsive; // <-- Utilise l'extension
 
     return Scaffold(
       backgroundColor: AppTheme.bgColor,
       body: SafeArea(
         child: Column(
           children: [
+            // Bouton Passer
             Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+              padding: r.paddingSymmetric(horizontal: 5.0, vertical: 0),
               child: Row(
                 children: [
                   const Spacer(),
                   TextButton(
+                    style: TextButton.styleFrom(
+                      padding: EdgeInsets.zero,
+                      minimumSize: Size.zero,
+                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                    ),
                     onPressed: () => Navigator.of(
                       context,
-                    ).pushReplacementNamed(AppRouter.home),
+                    ).pushReplacementNamed(AppRouter.welcome),
                     child: Text(
                       'Passer',
                       style: TextStyle(
                         color: AppColors.primary,
-                        fontSize: 16,
+                        fontSize: r.fontSize(AppFontSizes.body),
                         fontFamily: 'Poppins',
                       ),
                     ),
@@ -53,6 +62,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
               ),
             ),
 
+            // PageView
             Expanded(
               child: PageView.builder(
                 controller: _pageCtrl,
@@ -60,78 +70,100 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                 onPageChanged: vm.setIndex,
                 itemBuilder: (_, i) {
                   final p = vm.pages[i];
-                  return Column(
-                    children: [
-                      const SizedBox(height: 24),
-                      Expanded(
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 24),
-                          child: Image.asset(p.imageAsset, fit: BoxFit.contain),
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      _Dots(count: vm.pages.length, active: vm.index),
-                      const SizedBox(height: 24),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text(
-                          p.title,
-                          textAlign: TextAlign.center,
-                          style: AppTheme.headline.copyWith(
-                            fontSize: 28,
-                            fontFamily: 'Poppins',
+                  return SingleChildScrollView(
+                    child: Column(
+                      children: [
+                        SizedBox(height: r.spacing(AppSpacing.sm)),
+
+                        // Image
+                        SizedBox(
+                          height: r.height(35), // 35% de la hauteur
+                          child: Padding(
+                            padding: r.paddingSymmetric(horizontal: 6.0),
+                            child: Image.asset(
+                              p.imageAsset,
+                              fit: BoxFit.contain,
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 16),
-                      Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        child: Text(
-                          p.description,
-                          textAlign: TextAlign.center,
-                          style: AppTheme.body.copyWith(
-                            fontSize: 16,
-                            fontFamily: 'Poppins',
+
+                        SizedBox(height: r.spacing(AppSpacing.xxl)),
+                        _Dots(count: vm.pages.length, active: vm.index),
+                        SizedBox(height: r.spacing(AppSpacing.xxl1)),
+
+                        // Titre
+                        Padding(
+                          padding: r.paddingSymmetric(horizontal: 5.0),
+                          child: Text(
+                            p.title,
+                            textAlign: TextAlign.center,
+                            style: AppTheme.headline.copyWith(
+                              fontSize: r.fontSize(AppFontSizes.headline),
+                              fontFamily: 'Poppins',
+                            ),
                           ),
                         ),
-                      ),
-                      const SizedBox(height: 28),
-                    ],
+
+                        SizedBox(height: r.spacing(AppSpacing.lg)),
+
+                        // Description
+                        Padding(
+                          padding: r.paddingSymmetric(horizontal: 5.0),
+                          child: Text(
+                            p.description,
+                            textAlign: TextAlign.center,
+                            style: AppTheme.body.copyWith(
+                              fontSize: r.fontSize(AppFontSizes.body),
+                              fontFamily: 'Poppins',
+                            ),
+                          ),
+                        ),
+
+                        SizedBox(height: r.spacing(AppSpacing.lg)),
+                      ],
+                    ),
                   );
                 },
               ),
             ),
 
-            Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-              child: SizedBox(
-                width: double.infinity,
-                height: 56,
-                child: ElevatedButton(
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primary,
-                    foregroundColor: Colors.white,
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(16),
-                    ),
-                    textStyle: const TextStyle(
-                      fontSize: 18,
-                      fontWeight: FontWeight.w700,
+            // Bouton Suivant/Terminer
+            Transform.translate(
+              offset: Offset(0, -r.height(2)),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: Padding(
+                  padding: r.paddingOnly(right: 5.0, bottom: 3.0),
+                  child: SizedBox(
+                    width: r.width(28),
+                    height: r.height(4.5),
+                    child: ElevatedButton(
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primary,
+                        foregroundColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(r.radius(1.0)),
+                        ),
+                        textStyle: TextStyle(
+                          fontSize: r.fontSize(AppFontSizes.caption),
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      onPressed: () {
+                        if (vm.isLast) {
+                          Navigator.of(
+                            context,
+                          ).pushReplacementNamed(AppRouter.welcome);
+                        } else {
+                          _pageCtrl.nextPage(
+                            duration: const Duration(milliseconds: 350),
+                            curve: Curves.easeOut,
+                          );
+                        }
+                      },
+                      child: Text(vm.isLast ? 'Terminer' : 'Suivant'),
                     ),
                   ),
-                  onPressed: () {
-                    if (vm.isLast) {
-                      Navigator.of(
-                        context,
-                      ).pushReplacementNamed(AppRouter.home);
-                    } else {
-                      _pageCtrl.nextPage(
-                        duration: const Duration(milliseconds: 350),
-                        curve: Curves.easeOut,
-                      );
-                    }
-                  },
-                  child: Text(vm.isLast ? 'Terminer' : 'Suivant'),
                 ),
               ),
             ),
@@ -144,20 +176,23 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
 class _Dots extends StatelessWidget {
   const _Dots({required this.count, required this.active});
+
   final int count;
   final int active;
 
   @override
   Widget build(BuildContext context) {
+    final r = context.responsive;
+
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(count, (i) {
         final selected = i == active;
         return AnimatedContainer(
           duration: const Duration(milliseconds: 200),
-          margin: const EdgeInsets.symmetric(horizontal: 6),
-          width: 10,
-          height: 10,
+          margin: EdgeInsets.symmetric(horizontal: r.spacing(1.5)),
+          width: r.width(2.5),
+          height: r.width(2.5),
           decoration: BoxDecoration(
             color: selected ? AppTheme.primary : Colors.white.withOpacity(0.5),
             shape: BoxShape.circle,
