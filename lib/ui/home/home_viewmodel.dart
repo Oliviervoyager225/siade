@@ -1,5 +1,5 @@
 import 'package:flutter/foundation.dart';
-import '../../../data/models/user.dart';
+import '../../data/models/user/user.dart';
 import '../../../data/repositories/user_repository.dart';
 
 class HomeViewModel extends ChangeNotifier {

@@ -4,6 +4,7 @@ import 'package:siade/ui/screens/welcome/welcome_wiewmodel.dart';
 import '../../../core/extensions/context_extensions.dart';
 import '../../../core/constants/app_font_sizes.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/routing/app_router.dart';
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key});
@@ -101,7 +102,7 @@ class WelcomeScreen extends StatelessWidget {
                     Expanded(
                       child: ElevatedButton(
                         onPressed: () {
-                          // TODO: Naviguer vers la page de connexion
+                          Navigator.pushNamed(context, '/login');
                         },
                         style: ElevatedButton.styleFrom(
                           backgroundColor: const Color(0xFF0084D6),
@@ -129,7 +130,7 @@ class WelcomeScreen extends StatelessWidget {
                     Expanded(
                       child: OutlinedButton(
                         onPressed: () {
-                          // TODO: Naviguer vers la page d'inscription
+                          Navigator.pushNamed(context, AppRouter.register);
                         },
                         style: OutlinedButton.styleFrom(
                           backgroundColor: Colors.white,

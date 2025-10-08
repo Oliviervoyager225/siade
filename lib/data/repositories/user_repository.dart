@@ -1,5 +1,5 @@
 import '../../core/services/mock/mock_user_source.dart';
-import '../models/user.dart';
+import '../models/user/user.dart';
 
 class UserRepository {
   UserRepository(this._source);
