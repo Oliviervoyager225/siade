@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../../core/constants/app_colors.dart';
+import 'package:siade/core/constants/app_colors.dart';
 
 class AppTheme {
   static ThemeData get light => ThemeData(

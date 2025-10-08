@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../../themes/app_theme.dart';
+import '../../../core/constants/app_theme.dart';
 import '../../../core/routing/app_router.dart';
 import '../../../core/constants/app_colors.dart';
 import '../../../core/constants/app_font_sizes.dart';

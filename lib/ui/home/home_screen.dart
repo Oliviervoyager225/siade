@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../themes/app_theme.dart';
+import '../../core/constants/siade_background_colors.dart';
+import '../../core/constants/app_font_sizes.dart';
+import '../../core/extensions/context_extensions.dart';
+import 'home_view.dart';
 import 'home_viewmodel.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -8,38 +11,76 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final vm = context.watch<HomeViewModel>();
+    return ChangeNotifierProvider(
+      create: (_) => HomeViewModel()..loadData(),
+      child: Consumer<HomeViewModel>(
+        builder: (context, viewModel, _) {
+          final r = context.responsive;
 
-    return Scaffold(
-      backgroundColor: AppTheme.bgColor,
-      appBar: AppBar(
-        title: Text('Accueil', style: AppTheme.titleStyle),
-        backgroundColor: AppTheme.appBarColor,
-      ),
-      body: Padding(
-        padding: const EdgeInsets.all(16),
-        child: vm.loading
-            ? const Center(
-                child: CircularProgressIndicator(color: AppTheme.primary),
-              )
-            : vm.error != null
-            ? Center(
-                child: Text(
-                  vm.error!,
-                  style: const TextStyle(color: Colors.red),
-                ),
-              )
-            : Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    'Bonjour ${vm.user?.name ?? '...'}',
-                    style: AppTheme.headline,
-                  ),
-                  const SizedBox(height: 12),
-                  Text('Email: ${vm.user?.email ?? ''}', style: AppTheme.body),
-                ],
+          return Scaffold(
+            body: SiadeBackground(
+              child: SafeArea(
+                child: viewModel.loading
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                          color: Color(0xFF0084D6),
+                        ),
+                      )
+                    : viewModel.error != null
+                    ? Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text(
+                              'Erreur: ${viewModel.error}',
+                              style: const TextStyle(color: Colors.red),
+                            ),
+                            const SizedBox(height: 16),
+                            ElevatedButton(
+                              onPressed: viewModel.loadData,
+                              child: const Text('Réessayer'),
+                            ),
+                          ],
+                        ),
+                      )
+                    : HomeView(viewModel: viewModel),
               ),
+            ),
+            bottomNavigationBar: _buildBottomNavBar(context, viewModel, r),
+          );
+        },
+      ),
+    );
+  }
+
+  Widget _buildBottomNavBar(BuildContext context, HomeViewModel viewModel, r) {
+    return Container(
+      decoration: const BoxDecoration(
+        color: Color(0xFF000000),
+        border: Border(top: BorderSide(color: Color(0xFF0084D6), width: 2)),
+      ),
+      child: BottomNavigationBar(
+        currentIndex: viewModel.currentBottomIndex,
+        onTap: viewModel.setBottomNavIndex,
+        type: BottomNavigationBarType.fixed,
+        backgroundColor: Colors.black,
+        selectedItemColor: const Color(0xFF0084D6),
+        unselectedItemColor: Colors.white.withOpacity(0.6),
+        selectedFontSize: r.fontSize(AppFontSizes.caption),
+        unselectedFontSize: r.fontSize(AppFontSizes.caption),
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'Home'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.photo_library),
+            label: 'Galerie',
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.chat), label: 'Messagerie'),
+          BottomNavigationBarItem(
+            icon: Icon(Icons.location_on),
+            label: 'Localisation',
+          ),
+          BottomNavigationBarItem(icon: Icon(Icons.person), label: 'Profil'),
+        ],
       ),
     );
   }

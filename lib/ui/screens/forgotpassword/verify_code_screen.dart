@@ -3,6 +3,7 @@ import 'package:siade/core/constants/app_colors.dart';
 import 'package:siade/core/extensions/context_extensions.dart';
 import '../../../core/constants/app_font_sizes.dart';
 import '../../../core/constants/app_spacing.dart';
+import '../../../core/routing/app_router.dart';
 
 class VerifyCodeScreen extends StatefulWidget {
   final String email;
@@ -41,18 +42,58 @@ class _VerifyCodeScreenState extends State<VerifyCodeScreen> {
 
   bool get _isCodeComplete => _code.every((digit) => digit.isNotEmpty);
 
-  void _verifyCode() {
+  void _verifyCode() async {
     final code = _code.join();
-    // TODO: Vérifier le code avec le backend
-    print('Code saisi: $code');
 
-    // Simuler une vérification réussie
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('Code vérifié: $code'),
-        backgroundColor: const Color(0xFF0084D6),
-      ),
-    );
+    // Simuler la vérification avec le backend
+    setState(() {
+      // Optionnel: afficher un loader pendant la vérification
+    });
+
+    try {
+      // TODO: Vérifier le code avec le backend
+      await Future.delayed(const Duration(seconds: 1)); // Simule l'appel API
+
+      print('Code vérifié: $code');
+
+      if (mounted) {
+        // Afficher un message de succès
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Code vérifié avec succès !'),
+            backgroundColor: Color(0xFF0084D6),
+            duration: Duration(seconds: 2),
+          ),
+        );
+
+        // Attendre un peu pour que l'utilisateur voie le message
+        await Future.delayed(const Duration(milliseconds: 500));
+
+        // Rediriger vers home_screen
+        if (mounted) {
+          Navigator.of(context).pushNamedAndRemoveUntil(
+            AppRouter.home,
+            (route) => false, // Supprime toutes les routes précédentes
+          );
+        }
+      }
+    } catch (e) {
+      // En cas d'erreur
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text('Code incorrect: $e'),
+            backgroundColor: Colors.red,
+          ),
+        );
+
+        // Réinitialiser le code
+        setState(() {
+          _code.fillRange(0, 4, '');
+          _currentIndex = 0;
+        });
+      }
+    }
   }
 
   @override
